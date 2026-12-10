@@ -162,7 +162,10 @@ function rk_substep_velocities!(velocities, model, Δt)
 
     ηⁿ = get(model.timestepper.Ψ⁻, :η, nothing)
     add_barotropic_acceleration!(velocities, model.grid, model.free_surface, ηⁿ, Δt)
+    # The implicit drag on one component reads the other's halos, which hold the velocities before this substep.
+    fill_halo_regions!((velocities.u, velocities.v), model.clock, fields(model))
     implicit_substep_velocity!(model, Δt, Val(:u))
+    fill_halo_regions!(velocities.u, model.clock, fields(model))
     implicit_substep_velocity!(model, Δt, Val(:v))
     add_barotropic_acceleration!(velocities, model.grid, model.free_surface, ηⁿ, -Δt)
 
